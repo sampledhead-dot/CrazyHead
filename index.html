@@ -238,10 +238,28 @@ input{-webkit-user-select:text;user-select:text}.prow{display:flex;gap:6px;align
 <input type="file" id="file" accept="audio/*,video/*" hidden><input type="file" id="fmany" accept="audio/*,video/*,.zip,application/zip" multiple hidden>
 
 <script>
+/* shAsk: pedir un nombre con un cuadro propio (Promise<string|null>). window.prompt() no funciona en las apps de escritorio
+   (Electron no lo admite: «Guardar proyecto» y los demás «Guardar…» no hacían nada en Mac y Windows). */
+window.shAsk=window.shAsk||function(msg,def){return new Promise(res=>{
+  const v=document.createElement('div');v.id='shask';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');
+  v.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  const b=document.createElement('form');b.style.cssText='background:#1d1a17;color:#f3efe9;border:1px solid #d9600b;border-radius:12px;padding:16px;width:min(420px,100%);font:15px system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.5)';
+  const l=document.createElement('label');l.textContent=msg||'';l.style.cssText='display:block;margin-bottom:10px;line-height:1.35';
+  const i=document.createElement('input');i.type='text';i.value=def==null?'':String(def);i.style.cssText='width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #555;background:#0f0d0b;color:#f3efe9;font:inherit';
+  const r=document.createElement('div');r.style.cssText='display:flex;gap:8px;justify-content:flex-end;margin-top:12px';
+  const mk=(t,p)=>{const x=document.createElement('button');x.type=p?'submit':'button';x.textContent=t;x.style.cssText='padding:9px 16px;border-radius:8px;border:0;font:inherit;cursor:pointer;'+(p?'background:#d9600b;color:#fff':'background:#3a352f;color:#f3efe9');return x};
+  const no=mk('Cancelar',0),ok=mk('Aceptar',1);r.append(no,ok);b.append(l,i,r);v.append(b);
+  const end=x=>{document.removeEventListener('keydown',esc,true);v.remove();res(x)};
+  const esc=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end(null)}else e.stopPropagation()};
+  b.onsubmit=e=>{e.preventDefault();end(i.value)};no.onclick=()=>end(null);v.onclick=e=>{if(e.target===v)end(null)};
+  document.addEventListener('keydown',esc,true);(document.body||document.documentElement).append(v);setTimeout(()=>{i.focus();i.select()},30);
+})};
+</script>
+<script>
 'use strict';
 /* ===== Informe de error (.txt) automático ===== */
 const RPT=(()=>{
-  const VER='1.26',t0=Date.now(),logs=[],steps=[],st={stage:'inicio',file:null,partial:'',opts:null};let last=0,cnt=0;
+  const VER='1.27',t0=Date.now(),logs=[],steps=[],st={stage:'inicio',file:null,partial:'',opts:null};let last=0,cnt=0;
   const fm=a=>{try{return typeof a==='string'?a:(a&&a.stack)?a.stack:JSON.stringify(a)}catch(e){return String(a)}};
   ['log','info','warn','error','debug'].forEach(k=>{const o=console[k]&&console[k].bind(console);console[k]=function(){try{logs.push(new Date().toISOString().slice(11,23)+' ['+k+'] '+[].map.call(arguments,fm).join(' ').slice(0,600));if(logs.length>300)logs.shift()}catch(e){}if(o)o.apply(null,arguments)}});
   const step=m=>{steps.push(((Date.now()-t0)/1000).toFixed(2)+'s  '+m);if(steps.length>200)steps.shift();st.stage=String(m)};
@@ -2446,7 +2464,7 @@ function mvJson(o,ind,pk){
 }
 async function exportMove(){
   if(!AUD.some(a=>a)){toast('No hay loops cargados');return}
-  const name=(prompt(tr('Nombre del set de Move'),(localStorage.getItem('crazyhead.pname')||'CrazyHead'))||'').trim().replace(/[\\/:*?"<>|]+/g,'-');
+  const name=(await shAsk(tr('Nombre del set de Move'),(localStorage.getItem('crazyhead.pname')||'CrazyHead'))||'').trim().replace(/[\\/:*?"<>|]+/g,'-');
   if(!name)return;
   toast('Exportando para Move…',60000);
   try{
@@ -2511,7 +2529,7 @@ async function exportMove(){
 }
 async function exportDaw(kind){
   if(!AUD.some(a=>a)){toast('No hay loops cargados');return}
-  const enc=new TextEncoder(),name=(prompt(tr(kind==='koala'?'Nombre del proyecto Koala':(kind==='als'||kind==='simpler')?'Nombre del proyecto de Ableton':'Nombre del kit de Ableton'),(localStorage.getItem('crazyhead.pname')||'CrazyHead'))||'').trim().replace(/[\\/:*?"<>|]+/g,'-');
+  const enc=new TextEncoder(),name=(await shAsk(tr(kind==='koala'?'Nombre del proyecto Koala':(kind==='als'||kind==='simpler')?'Nombre del proyecto de Ableton':'Nombre del kit de Ableton'),(localStorage.getItem('crazyhead.pname')||'CrazyHead'))||'').trim().replace(/[\\/:*?"<>|]+/g,'-');
   if(!name)return;
   const pad2=n=>String(n).padStart(2,'0'),files=[];let cut=0;
   if(kind==='koala'){
@@ -2629,7 +2647,7 @@ function spRender(buf,a,b,rev,semis,pan,gain){
 const spNote=(bank,pad)=>{const o=(3-Math.floor((pad-1)/4))*4+((pad-1)%4);return 12+16*(bank%5)+o};
 async function exportSP(){
   if(!AUD.some(a=>a)){toast('No hay loops cargados');return}
-  const name=(prompt(tr('Nombre del proyecto SP-404 MK2'),(localStorage.getItem('crazyhead.pname')||'CrazyHead'))||'').trim().replace(/[\\/:*?"<>|]+/g,'-');
+  const name=(await shAsk(tr('Nombre del proyecto SP-404 MK2'),(localStorage.getItem('crazyhead.pname')||'CrazyHead'))||'').trim().replace(/[\\/:*?"<>|]+/g,'-');
   if(!name)return;
   toast(LL('Preparando muestras para la SP-404 MK2…','Preparing SP-404 MK2 samples…'));await new Promise(r=>setTimeout(r,30));
   const BK='ABCDEFGHIJ',pad2=n=>String(n).padStart(2,'0'),files=[],info=[],tracks=[],safe=x=>String(x).replace(/[^A-Za-z0-9]+/g,'');let dropped=0,ov=0;const ovList=[];
@@ -4015,8 +4033,8 @@ function mount(root, opts) {
   const btn = a => root.querySelector(`[data-a="${a}"]`);
   btn('prev').onclick = () => { sel.selectedIndex = (sel.selectedIndex - 1 + sel.options.length) % sel.options.length; choose(sel.value); };
   btn('next').onclick = () => { sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length; choose(sel.value); };
-  btn('save').onclick = () => {
-    let n = prompt('Nombre del preset:', ui.presetName === 'Default' ? '' : ui.presetName); if (!n) return; n = n.trim(); if (!n || n === 'Default') return;
+  btn('save').onclick = async () => {
+    let n = await shAsk('Nombre del preset:', ui.presetName === 'Default' ? '' : ui.presetName); if (!n) return; n = n.trim(); if (!n || n === 'Default') return;
     const u = userPresets(); if (u[n] && !confirm('Ya existe «' + n + '». ¿Sobrescribir?')) return;
     const vals = {}; for (const k in P) if (P[k] !== DEF[k]) vals[k] = P[k];
     u[n] = vals; saveUser(u); ui.presetName = n; fill('u:' + n);
