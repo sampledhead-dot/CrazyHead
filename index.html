@@ -241,7 +241,7 @@ input{-webkit-user-select:text;user-select:text}.prow{display:flex;gap:6px;align
 'use strict';
 /* ===== Informe de error (.txt) automático ===== */
 const RPT=(()=>{
-  const VER='1.25',t0=Date.now(),logs=[],steps=[],st={stage:'inicio',file:null,partial:'',opts:null};let last=0,cnt=0;
+  const VER='1.26',t0=Date.now(),logs=[],steps=[],st={stage:'inicio',file:null,partial:'',opts:null};let last=0,cnt=0;
   const fm=a=>{try{return typeof a==='string'?a:(a&&a.stack)?a.stack:JSON.stringify(a)}catch(e){return String(a)}};
   ['log','info','warn','error','debug'].forEach(k=>{const o=console[k]&&console[k].bind(console);console[k]=function(){try{logs.push(new Date().toISOString().slice(11,23)+' ['+k+'] '+[].map.call(arguments,fm).join(' ').slice(0,600));if(logs.length>300)logs.shift()}catch(e){}if(o)o.apply(null,arguments)}});
   const step=m=>{steps.push(((Date.now()-t0)/1000).toFixed(2)+'s  '+m);if(steps.length>200)steps.shift();st.stage=String(m)};
@@ -1964,6 +1964,7 @@ function buildDeck(){
   <div class="row"><button id="bload">📂 Cargar</button>
     <select id="democat" aria-label="Tipo"><option value="">Tipo…</option>${['Baterías','Teclas (Rhodes)','Bajos'].map(g=>`<option>${g}</option>`).join('')}</select><select id="demosel" aria-label="Sonido"><option value="">Sonido incluido…</option></select>
     <button id="bremove">Quitar</button><button id="bmic">🎙 Grabar</button></div>
+  <div id="urlbox" style="margin:4px 0 6px"></div>
   <div class="row"><span class="small">Compases del loop</span>${SG('loopBars',[[1,'1'],[2,'2'],[4,'4'],[8,'8']],1)}<button id="bbpm">→ BPM</button><button id="bwarp">Ajustar al tempo</button></div>
   ${KG([knob('Afinar (semitonos)','tune',-12,12),knob('Fino (cents)','fine',-50,50)],'k2')}
   <div id="tbox" class="tbox"></div>
@@ -2101,6 +2102,7 @@ function bindDeck(){
     save();syncUI();
   });
   $('#bload').onclick=()=>{$('#file').value='';$('#file').click()};
+  {const f=()=>{try{SH.media.box('#urlbox',{target:'#file',label:'🔗 Cargar enlace'})}catch(e){}};window.SH&&SH.media?f():addEventListener('DOMContentLoaded',f);}   // 1.26: YouTube, SoundCloud… (SH.media)
   $('#democat').onchange=e=>{const g=e.target.value,ds=$('#demosel');ds.innerHTML='<option value="">'+tr('Sonido incluido…')+'</option>'+(g?SOUNDS.map((d,k)=>d.g===g?`<option value="${k}">${d.n}</option>`:'').join(''):'')};
   $('#demosel').onchange=e=>{if(e.target.value!==''){useDemo(S.sel,+e.target.value);e.target.value='';$('#democat').value='';$('#democat').onchange({target:{value:''}})}};
   $('#bremove').onclick=()=>{const d=S.sel,D=S.decks[d];AUD[d]=null;D.markers=[];D.pool=[];D.pat=[];D.src='';idbDel('a'+d);wfDirty=true;save();syncUI();dirty()};
