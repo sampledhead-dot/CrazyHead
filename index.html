@@ -24,6 +24,7 @@ select{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding
 #play{width:52px;font-size:20px;background:var(--ac);border-color:var(--ac);color:#0b1;color:#2a1500;font-weight:700}
 #play.run{background:#ff4d4d;border-color:#ff4d4d;color:#fff}
 .bpmbox{display:flex;gap:4px;align-items:center;flex:1}
+@media (max-width:400px){.top .wrap{gap:4px}.bpmbox{gap:3px;min-width:0}.bpmbox input{width:50px}.top button{padding-left:8px;padding-right:8px}}
 .bpmbox input{width:62px;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:6px;text-align:center;font-weight:700;font-size:16px;min-height:36px}
 #ov{margin:8px 0}
 .ovrow{display:flex;gap:6px;align-items:center;background:var(--p);border:1px solid var(--ln);border-left:4px solid var(--c);border-radius:10px;padding:5px 6px;margin-bottom:5px}
@@ -146,6 +147,7 @@ input{-webkit-user-select:text;user-select:text}.prow{display:flex;gap:6px;align
     <button id="tap">TAP</button>
   </div>
   <button id="genall" title="Regenerar todos (los no bloqueados)" aria-label="Regenerar todo">🎲</button>
+  <button id="sendb" title="Enviar a otra app de Sampled Head" aria-label="Enviar a otra app">⇢</button>
   <button id="menu" aria-label="Ajustes y exportar">⋮</button>
 </div></div>
 
@@ -161,6 +163,18 @@ input{-webkit-user-select:text;user-select:text}.prow{display:flex;gap:6px;align
 </div>
 <div id="appfoot"></div>
 
+<div class="sheet" id="sendsh"><div class="box">
+  <button class="x" id="sendx">✕</button>
+  <h3>Enviar a otra app</h3>
+  <div class="sub">SP Live Head</div>
+  <div class="row"><button id="tospl">Cortes + secuencia → SP Live Head</button></div>
+  <p class="small">Cada loop a un banco de pads (corte 1 → pad 1; los cortes con otro tono o al revés, a otro banco) y la secuencia que suena a un patrón nuevo, con el tempo. Desde allí: SP-404MK2 por USB o Ableton Live.</p>
+  <div class="sub">SampledHead App</div>
+  <div class="row"><button id="tosh1b">Loops y mezcla</button><button id="tosh2b">Cortes como kit</button></div>
+  <div class="sub">Otras</div>
+  <div class="row"><button id="toed">Mezcla → Editor</button><button id="tooth">Otra app…</button></div>
+  <p class="small">Compases que se envían (mezcla y Editor): los de «Compases a renderizar» en Mezcla y exportar.</p>
+</div></div>
 <div class="sheet" id="sheet"><div class="box">
   <button class="x" id="sclose">✕</button>
   <h3>Mezcla y exportar</h3>
@@ -259,7 +273,7 @@ window.shAsk=window.shAsk||function(msg,def){return new Promise(res=>{
 'use strict';
 /* ===== Informe de error (.txt) automático ===== */
 const RPT=(()=>{
-  const VER='26.12.16',t0=Date.now(),logs=[],steps=[],st={stage:'inicio',file:null,partial:'',opts:null};let last=0,cnt=0;
+  const VER='26.12.17',t0=Date.now(),logs=[],steps=[],st={stage:'inicio',file:null,partial:'',opts:null};let last=0,cnt=0;
   const fm=a=>{try{return typeof a==='string'?a:(a&&a.stack)?a.stack:JSON.stringify(a)}catch(e){return String(a)}};
   ['log','info','warn','error','debug'].forEach(k=>{const o=console[k]&&console[k].bind(console);console[k]=function(){try{logs.push(new Date().toISOString().slice(11,23)+' ['+k+'] '+[].map.call(arguments,fm).join(' ').slice(0,600));if(logs.length>300)logs.shift()}catch(e){}if(o)o.apply(null,arguments)}});
   const step=m=>{steps.push(((Date.now()-t0)/1000).toFixed(2)+'s  '+m);if(steps.length>200)steps.shift();st.stage=String(m)};
@@ -1189,6 +1203,49 @@ async function warpDeck(d){
   regen(d,false);save();syncUI();toast('Loop ajustado a '+S.bpm+' BPM');
 }
 
+/* ---- 26.12.17: envíos directos (botón ⇢) · SP Live Head recibe los cortes y la secuencia (paquete de sh-core 1.8.1) ---- */
+async function sendSpLive(){
+  if(!AUD.some(a=>a)){toast('No hay loops cargados');return}
+  if(!window.SH||!SH.bridge){toast('Falta sh-core: no se puede enviar');return}
+  toast('Preparando para SP Live Head…',60000);await new Promise(r=>setTimeout(r,30));
+  try{
+    const pack={id:'ch-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:('CrazyHead '+(localStorage.getItem('crazyhead.pname')||'')).trim().slice(0,40),from:'CrazyHead'};
+    const items=[],notes=[];let ref=0,L=1;
+    for(let d=0;d<4;d++)if(AUD[d])L=Math.max(L,S.decks[d].len||1);
+    for(let d=0;d<4;d++){
+      const A=AUD[d];if(!A)continue;const D=S.decks[d],sg=segsOf(D.markers,A.buf.duration),{notes:ns}=deckNotes(d,D.len),base=(D.tune||0)+(D.fine||0)/100;
+      const vol=Math.min(1,Math.pow((D.vol==null?100:D.vol)/100,1.5)),keys=new Map();let extra=16;
+      for(const n of ns){const p=Math.round((n.p||0)*100)/100,k=n.s+'|'+p+'|'+(n.r?1:0);if(keys.has(k)||!sg[n.s])continue;
+        const pos=!p&&!n.r&&n.s<16?n.s:extra++;if(pos>=32)continue;
+        const ch=spRender(A.buf,sg[n.s].a,sg[n.s].b,!!n.r,base+p,D.pan||0,vol),lab=NM[d]+' corte '+(n.s+1)+(n.r?' rev':'')+(p?' '+(p>0?'+':'')+p+'st':'');
+        items.push({name:lab,kind:'pad',wav:wavEncode(ch,48000).buffer.slice(0),sr:48000,secs:ch[0].length/48000,meta:{pack,slot:pos,ref,pos:true,role:'c'+NM[d],label:lab}});
+        keys.set(k,ref++)}
+      const rep=Math.max(1,Math.round(L/(D.len||1)));
+      for(let r=0;r<rep;r++)for(const n of ns){const p=Math.round((n.p||0)*100)/100,id=keys.get(n.s+'|'+p+'|'+(n.r?1:0));if(id==null)continue;
+        notes.push({t:n.tick/480+r*(D.len||1)*4,d:Math.max(.05,n.dur/480),p:id,v:Math.max(1,Math.min(127,Math.round(n.v)))})}
+    }
+    if(!items.length){toast('No hay cortes que suenen');return}
+    items.push({name:pack.name+' · secuencia',kind:'notes',wav:null,bpm:S.bpm,notes,meta:{pack,beats:L*4}});
+    await SH.bridge.send('splive',items,'crazyhead');
+    $('#sendsh').classList.remove('show');
+    toast('Enviado a SP Live Head: '+(items.length-1)+' cortes y '+notes.length+' notas a '+S.bpm+' BPM');
+    try{await SH.open('splive')}catch(e){}
+  }catch(e){RPT.err('enviar a SP Live Head',e);toast('No se pudo enviar: '+(e&&e.message||e))}
+}
+async function sendEditor(){
+  if(!AUD.some(a=>a)){toast('No hay loops cargados');return}
+  if(!window.SH||!SH.bridge){toast('Falta sh-core');return}
+  toast('Renderizando…',60000);
+  try{const bars=+$('#exbars').value,w=bufToWav(loopCut(await renderMix(bars,-1),bars));
+    await SH.bridge.send('editor',[{name:'CrazyHead mezcla',kind:'loop',wav:w.buffer.slice(0),bpm:S.bpm}],'crazyhead');
+    $('#sendsh').classList.remove('show');toast('Enviado al Editor');try{await SH.open('editor')}catch(e){}
+  }catch(e){RPT.err('enviar al Editor',e);toast('No se pudo enviar')}
+}
+async function sendOther(){
+  if(!window.SH||!SH.ui){toast('Falta sh-core');return}
+  $('#sendsh').classList.remove('show');
+  SH.ui.sendSheet({from:'crazyhead',kinds:['loop'],count:AUD.filter(a=>a).length,getItems:async()=>AUD.map((a,i)=>a&&a.buf?{name:String(a.name||('Loop '+NM[i])).replace(/\.[^.]+$/,''),kind:'loop',audio:a.buf,bpm:S.bpm}:null).filter(Boolean)});
+}
 /* ---- enviar a SampledHead (1.7): bandeja 'fromCrazyHead' ---- */
 async function sendSampler(kind){
   if(!AUD.some(a=>a)){toast('No hay loops cargados');return}
@@ -3094,6 +3151,10 @@ function initTop(){
   $('#genall').onclick=()=>{let k=0;for(let d=0;d<4;d++)if(AUD[d]&&!S.decks[d].lock){regen(d,true);k++}toast(k?'Regenerados '+k+' loops':'Nada que regenerar');syncUI()};
   $('#menu').onclick=()=>$('#sheet').classList.add('show');
   $('#sclose').onclick=()=>$('#sheet').classList.remove('show');
+  $('#sendb').onclick=()=>$('#sendsh').classList.add('show');$('#sendx').onclick=()=>$('#sendsh').classList.remove('show');
+  $('#sendsh').addEventListener('click',e=>{if(e.target.id==='sendsh')$('#sendsh').classList.remove('show')});
+  $('#tospl').onclick=sendSpLive;$('#tosh1b').onclick=()=>{$('#sendsh').classList.remove('show');sendSampler('loops')};$('#tosh2b').onclick=()=>{$('#sendsh').classList.remove('show');sendSampler('kit')};
+  $('#toed').onclick=sendEditor;$('#tooth').onclick=sendOther;
   $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.target.classList.remove('show')});
   $('#exwav').onclick=()=>exportWav(false);$('#exstem').onclick=()=>exportWav(true);$('#exmid').onclick=exportMidi;$('#tosh1').onclick=()=>sendSampler('loops');$('#tosh2').onclick=()=>sendSampler('kit');$('#exmove').onclick=exportMove;$('#exsp').onclick=exportSP;$('#exabl').onclick=()=>exportDaw('als');$('#exsim').onclick=()=>exportDaw('simpler');$('#exadg').onclick=()=>exportDaw('ableton');$('#exkoa').onclick=()=>exportDaw('koala');
   $('#newproj').onclick=async()=>{

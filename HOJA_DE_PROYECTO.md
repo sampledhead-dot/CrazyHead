@@ -26,6 +26,7 @@ El código propio de la pestaña está en el bloque `/* 1.21: pestaña GlitchHea
   cortes si se marca; «Deshacer» recupera lo que había (o vacía la ranura si estaba vacía). ⬇ WAV del loop procesado.
 
 ## Historial
+- **26.12.17** (04-12-2026): **envíos directos** (petición del usuario): botón ⇢ arriba, junto a ⋮: «Cortes + secuencia → SP Live Head» (cada loop a un banco de pads, corte n → pad n, variantes con tono o al revés a otro banco; la secuencia de todos los loops a un patrón nuevo con el tempo; paquete de sh-core 1.8.1), «Loops y mezcla» y «Cortes como kit» a SampledHead App, «Mezcla → Editor» y «Otra app…».
 - **26.12.0** (01-12-2026): **versión común de Sampled Head.** Todas las apps (web, escritorio, plataforma, Android y portal) llevan el mismo número AA.MM.N y avanza en todas con cada entrega (`SH-apps/scripts/version.py --next`). Los plugins VST y MPC siguen con su número.
 - **1.27** (01-12-2026): «Guardar proyecto» (y los demás «Guardar…»/«Exportar…» que piden un nombre) no hacían nada en las apps de escritorio: Electron no admite `window.prompt()`. Ahora el nombre se pide con un cuadro propio (`shAsk`, promesa) en web, escritorio y Android.
 - **1.26** (01-12-2026): «🔗 Cargar enlace» bajo «📂 Cargar» (caja `SH.media.box`, sh-core 1.7.0): YouTube, SoundCloud, Bandcamp… en el programa de escritorio (yt-dlp) y en Android (NewPipeExtractor); el audio entra por `#file` como un archivo elegido a mano. Probado en Chrome con el puente de escritorio y el de Android simulados; sin probar en el programa ni en el móvil reales.
