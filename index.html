@@ -273,7 +273,7 @@ window.shAsk=window.shAsk||function(msg,def){return new Promise(res=>{
 'use strict';
 /* ===== Informe de error (.txt) automático ===== */
 const RPT=(()=>{
-  const VER='26.12.30',t0=Date.now(),logs=[],steps=[],st={stage:'inicio',file:null,partial:'',opts:null};let last=0,cnt=0;
+  const VER='26.12.31',t0=Date.now(),logs=[],steps=[],st={stage:'inicio',file:null,partial:'',opts:null};let last=0,cnt=0;
   const fm=a=>{try{return typeof a==='string'?a:(a&&a.stack)?a.stack:JSON.stringify(a)}catch(e){return String(a)}};
   ['log','info','warn','error','debug'].forEach(k=>{const o=console[k]&&console[k].bind(console);console[k]=function(){try{logs.push(new Date().toISOString().slice(11,23)+' ['+k+'] '+[].map.call(arguments,fm).join(' ').slice(0,600));if(logs.length>300)logs.shift()}catch(e){}if(o)o.apply(null,arguments)}});
   const step=m=>{steps.push(((Date.now()-t0)/1000).toFixed(2)+'s  '+m);if(steps.length>200)steps.shift();st.stage=String(m)};
@@ -1929,7 +1929,7 @@ async function stMain(mb){
   const sess=await ort.InferenceSession.create(new Uint8Array(mb),{executionProviders:['wasm'],enableCpuMemArena:false,enableMemPattern:false,executionMode:'sequential',graphOptimizationLevel:'disabled'});
   return{run:async inp=>{const o=await sess.run({mix:new ort.Tensor('float32',inp,[1,2,ST_SEG])});return o[Object.keys(o)[0]].data},dispose:()=>{try{sess.release&&sess.release()}catch(e){}}}}
 async function stOpen(mb){
-  const steps=ST.low?['disabled','basic']:['all','disabled'],errs=[];
+  const steps=['disabled']   /* 26.12.31: con este modelo y ORT 1.20 'all'/'basic' fallan siempre */,errs=[];
   for(let i=0;i<steps.length;i++){
     stMsg(LL('Iniciando el modelo… (intento '+(i+1)+')','Starting the model… (try '+(i+1)+')'));stProg(.4);await new Promise(r=>setTimeout(r,30));
     try{return await stWorker(mb,steps[i])}catch(e){console.error('stems worker intento '+(i+1)+' ('+steps[i]+')',e&&e.stack||e);errs.push(String(e&&e.message||e).slice(0,90));if(ST.cancel)throw new Error('cancel')}}
