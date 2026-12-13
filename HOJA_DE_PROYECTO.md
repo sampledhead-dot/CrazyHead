@@ -14,6 +14,16 @@ App web de Sampled Head (secuenciador/groovebox) en un solo `index.html`, con `s
 - Entrega numerada en zip (`crazyhead-vX.zip` con carpeta `crazyhead-vX`), versión standalone de un solo archivo, informe de error `.txt` y esta hoja.
 - **Zona segura:** nada interactivo en la franja de la hora, la batería o la cámara: la cabecera usa `env(safe-area-inset-top)`.
 
+## BoomHead (1.28)
+Pestaña **Boom**: motor y panel de BoomHead (`BoomHead/web/boomhead.js` y `bh-ui.js`, los mismos que en Tono-Pad, SampledHead
+App y la web) copiados en `index.html` entre `<!--BH:BEGIN-->` y `<!--BH:END-->`; código de la pestaña en `/* 1.28: pestaña BoomHead */`.
+- **En vivo** (`BHX.t`): Apagado, Máster (entre el compresor y la ganancia final, después de GlitchHead) o un loop A–D (entre su
+  panorama y su `vol`, antes de GlitchHead). Ajustes y preset en `localStorage['crazyhead.bh']`.
+- **Exportar**: `renderMix` envuelta otra vez (sobre la de GlitchHead): en el máster procesa la mezcla; en un loop, ese loop solo
+  → BoomHead → GlitchHead si está en el mismo loop → suma al resto (→ GlitchHead si está en el máster). Si GlitchHead está en
+  otro loop distinto, ese loop sale sin GlitchHead en la exportación (caso raro).
+- **Procesar un loop**: como Glitch (offline en Worker, Deshacer, ⬇ WAV).
+
 ## GlitchHead (1.21)
 Pestaña **Glitch**: el motor y el panel de GlitchHead (Shred · Haze · Split; repo `GlitchHead`) van copiados dentro de
 `index.html` entre `<!--GH:BEGIN-->` y `<!--GH:END-->` con `node ../GlitchHead/tools/embed.js index.html` (no editar ahí).
@@ -29,6 +39,7 @@ El código propio de la pestaña está en el bloque `/* 1.21: pestaña GlitchHea
 - **26.12.31 (05-12-2026): Stems (Editor, CrazyHead, SP Bank Head)**: el modelo Demucs 6s (fp16weights) con onnxruntime-web 1.20.1 falla siempre al crearse en WASM con optimización 'all'/'basic'/'extended' (lanza un número, p. ej. 2425937888, y luego «Aborted()»); solo funciona con `graphOptimizationLevel:'disabled'`. Ahora se usa siempre 'disabled' en WASM. El Editor además reinicia el motor solo (recarga ort con otra URL) tras un fallo, sin recargar la página.
 - **26.12.17** (04-12-2026): **envíos directos** (petición del usuario): botón ⇢ arriba, junto a ⋮: «Cortes + secuencia → SP Live Head» (cada loop a un banco de pads, corte n → pad n, variantes con tono o al revés a otro banco; la secuencia de todos los loops a un patrón nuevo con el tempo; paquete de sh-core 1.8.1), «Loops y mezcla» y «Cortes como kit» a SampledHead App, «Mezcla → Editor» y «Otra app…».
 - **26.12.0** (01-12-2026): **versión común de Sampled Head.** Todas las apps (web, escritorio, plataforma, Android y portal) llevan el mismo número AA.MM.N y avanza en todas con cada entrega (`SH-apps/scripts/version.py --next`). Los plugins VST y MPC siguen con su número.
+- **1.28** (13-12-2026): pestaña **Boom** con **BoomHead** (bus de batería al estilo del Drum Buss de Live), en vivo en el máster o en un loop, o procesando un loop.
 - **1.27** (01-12-2026): «Guardar proyecto» (y los demás «Guardar…»/«Exportar…» que piden un nombre) no hacían nada en las apps de escritorio: Electron no admite `window.prompt()`. Ahora el nombre se pide con un cuadro propio (`shAsk`, promesa) en web, escritorio y Android.
 - **1.26** (01-12-2026): «🔗 Cargar enlace» bajo «📂 Cargar» (caja `SH.media.box`, sh-core 1.7.0): YouTube, SoundCloud, Bandcamp… en el programa de escritorio (yt-dlp) y en Android (NewPipeExtractor); el audio entra por `#file` como un archivo elegido a mano. Probado en Chrome con el puente de escritorio y el de Android simulados; sin probar en el programa ni en el móvil reales.
 - **1.25** (28-11-2026): icono nuevo con el estilo del logo de Sampled Head (círculo naranja con sombra, aparato en crema con huecos naranjas y pegatina negra inclinada con el nombre), como FuzzHead, GlitchHead y TapeHead. Archivos `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` y `favicon-32.png` (los iconos ya no van incrustados en base64 en el HTML ni en el manifiesto). Fuente: `gen.py` del chat (SVG → PNG con Chrome).
