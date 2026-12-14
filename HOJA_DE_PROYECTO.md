@@ -17,8 +17,8 @@ App web de Sampled Head (secuenciador/groovebox) en un solo `index.html`, con `s
 ## PumpHead (1.29)
 Pestaña **Pump**: motor y panel de PumpHead (`PumpHead/web/pumphead.js` y `ph-ui.js`) entre `<!--PH:BEGIN-->` y `<!--PH:END-->`;
 código en `/* 1.29: pestaña PumpHead */`. **Tiempo**: `phClock()` → el paso `Sch.gs` suena en `Sch.grid` (negras = `Sch.gs/4`), al
-AudioWorklet cada 50 ms; solo con ▶. **En vivo**: Máster (entre `eng.mg` y la salida, lo último) o un loop (entre `sck` y `pan`, lo
-primero del canal). **Exportar**: `renderMix` envuelta sobre la de BoomHead; en un loop: loop solo → PumpHead → BoomHead/GlitchHead
+AudioWorklet cada 50 ms; solo con ▶. **En vivo**: Máster (entre `eng.mg` y la salida, lo último) o un loop (entre `sum` y `sck`, lo
+primero del canal; desde la 1.31 — antes entre `sck` y `pan`, que falla con el compresor del loop encendido). **Exportar**: `renderMix` envuelta sobre la de BoomHead; en un loop: loop solo → PumpHead → BoomHead/GlitchHead
 si están en ese loop → suma al resto → GlitchHead y BoomHead del máster. Ajustes en `localStorage['crazyhead.ph']`.
 
 ## BoomHead (1.28)
@@ -46,6 +46,7 @@ El código propio de la pestaña está en el bloque `/* 1.21: pestaña GlitchHea
 - **26.12.31 (05-12-2026): Stems (Editor, CrazyHead, SP Bank Head)**: el modelo Demucs 6s (fp16weights) con onnxruntime-web 1.20.1 falla siempre al crearse en WASM con optimización 'all'/'basic'/'extended' (lanza un número, p. ej. 2425937888, y luego «Aborted()»); solo funciona con `graphOptimizationLevel:'disabled'`. Ahora se usa siempre 'disabled' en WASM. El Editor además reinicia el motor solo (recarga ort con otra URL) tras un fallo, sin recargar la página.
 - **26.12.17** (04-12-2026): **envíos directos** (petición del usuario): botón ⇢ arriba, junto a ⋮: «Cortes + secuencia → SP Live Head» (cada loop a un banco de pads, corte n → pad n, variantes con tono o al revés a otro banco; la secuencia de todos los loops a un patrón nuevo con el tempo; paquete de sh-core 1.8.1), «Loops y mezcla» y «Cortes como kit» a SampledHead App, «Mezcla → Editor» y «Otra app…».
 - **26.12.0** (01-12-2026): **versión común de Sampled Head.** Todas las apps (web, escritorio, plataforma, Android y portal) llevan el mismo número AA.MM.N y avanza en todas con cada entrega (`SH-apps/scripts/version.py --next`). Los plugins VST y MPC siguen con su número.
+- **1.31** (14-12-2026): **PumpHead no se podía activar en un loop con su compresor encendido** (informe del usuario: «disconnect: the given destination is not connected» en `phRoute`). Con FX › comp > 0 el canal va `sck → cp → pan`, no `sck → pan`. Ahora PumpHead entra entre `sum` y `sck` (lo primero del canal), y las desconexiones van protegidas.
 - **1.30** (14-12-2026): BoomHead 1.1 (Boom por nota: teclado de una octava + octava 1 o 2, o por Hz).
 - **1.29** (13-12-2026): pestaña **Pump** con **PumpHead** (bombo, secuenciador al tempo de CrazyHead y sidechain), en vivo o procesando un loop.
 - **1.28** (13-12-2026): pestaña **Boom** con **BoomHead** (bus de batería al estilo del Drum Buss de Live), en vivo en el máster o en un loop, o procesando un loop.

@@ -275,7 +275,7 @@ window.shAsk=window.shAsk||function(msg,def){return new Promise(res=>{
 'use strict';
 /* ===== Informe de error (.txt) automático ===== */
 const RPT=(()=>{
-  const VER='26.12.47',t0=Date.now(),logs=[],steps=[],st={stage:'inicio',file:null,partial:'',opts:null};let last=0,cnt=0;
+  const VER='26.12.48',t0=Date.now(),logs=[],steps=[],st={stage:'inicio',file:null,partial:'',opts:null};let last=0,cnt=0;
   const fm=a=>{try{return typeof a==='string'?a:(a&&a.stack)?a.stack:JSON.stringify(a)}catch(e){return String(a)}};
   ['log','info','warn','error','debug'].forEach(k=>{const o=console[k]&&console[k].bind(console);console[k]=function(){try{logs.push(new Date().toISOString().slice(11,23)+' ['+k+'] '+[].map.call(arguments,fm).join(' ').slice(0,600));if(logs.length>300)logs.shift()}catch(e){}if(o)o.apply(null,arguments)}});
   const step=m=>{steps.push(((Date.now()-t0)/1000).toFixed(2)+'s  '+m);if(steps.length>200)steps.shift();st.stage=String(m)};
@@ -4769,12 +4769,14 @@ function phParams(){return PHX.ui?PHX.ui.params:Object.assign(PumpHeadDSP.defaul
 // tiempo: el paso Sch.gs (semicorcheas) suena en Sch.grid → negras = Sch.gs/4 en ese instante
 function phClock(){return playing&&Sch.run?{playing:true,bpm:S.bpm,beats:Sch.gs/4,at:Sch.grid}:{playing:false,bpm:S.bpm,beats:0,at:ctx?ctx.currentTime:0}}
 setInterval(()=>{if(PHX.node&&ctx)PHX.node.setTime(phClock())},50);
-// dónde va en vivo: 'off', 'm' (máster, al final) o 0..3 (loop, antes de su panorama)
+// dónde va en vivo: 'off', 'm' (máster, al final) o 0..3 (loop: lo primero del canal, entre `sum` y `sck`).
+// 1.31: antes iba entre `sck` y `pan`, pero con el compresor del loop encendido (FX › comp) `sck` va a `cp` y no a `pan`:
+// «disconnect: the given destination is not connected» y no se podía activar. `sum` solo va a `sck`.
 function phUnroute(){
   if(!PHX.node||PHX.at==null||!eng)return;
   try{PHX.node.disconnect()}catch(e){}
   if(PHX.at==='m'){try{eng.mg.disconnect(PHX.node)}catch(e){}eng.mg.connect(ctx.destination)}
-  else{const n=eng.dk[PHX.at];try{n.sck.disconnect(PHX.node)}catch(e){}n.sck.connect(n.pan)}
+  else{const n=eng.dk[PHX.at];try{n.sum.disconnect(PHX.node)}catch(e){}try{n.sum.disconnect(n.sck)}catch(e){}n.sum.connect(n.sck)}
   PHX.at=null;
 }
 async function phRoute(){
@@ -4783,8 +4785,8 @@ async function phRoute(){
   if(PHX.t==='off'){phStatus();return}
   try{
     if(!PHX.node){PHX.node=await PumpHeadUI.createNode(ctx,m=>{if(PHX.ui)PHX.ui.meters(m)},phParams());PHX.node.setTime(phClock())}
-    if(PHX.t==='m'){eng.mg.disconnect(ctx.destination);eng.mg.connect(PHX.node);PHX.node.connect(ctx.destination)}
-    else{const n=eng.dk[PHX.t];n.sck.disconnect(n.pan);n.sck.connect(PHX.node);PHX.node.connect(n.pan)}
+    if(PHX.t==='m'){try{eng.mg.disconnect(ctx.destination)}catch(e){}eng.mg.connect(PHX.node);PHX.node.connect(ctx.destination)}
+    else{const n=eng.dk[PHX.t];try{n.sum.disconnect(n.sck)}catch(e){}n.sum.connect(PHX.node);PHX.node.connect(n.sck)}
     PHX.at=PHX.t;RPT.step('PumpHead en '+(PHX.t==='m'?'máster':NM[PHX.t]));
   }catch(e){RPT.err('PumpHead: insertar',e);PHX.t='off';toast(LL('PumpHead no puede sonar en vivo en este navegador','PumpHead cannot run live in this browser'))}
   phStatus();
