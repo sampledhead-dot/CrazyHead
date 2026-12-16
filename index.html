@@ -275,7 +275,7 @@ window.shAsk=window.shAsk||function(msg,def){return new Promise(res=>{
 'use strict';
 /* ===== Informe de error (.txt) automático ===== */
 const RPT=(()=>{
-  const VER='26.12.57',t0=Date.now(),logs=[],steps=[],st={stage:'inicio',file:null,partial:'',opts:null};let last=0,cnt=0;
+  const VER='26.12.58',t0=Date.now(),logs=[],steps=[],st={stage:'inicio',file:null,partial:'',opts:null};let last=0,cnt=0;
   const fm=a=>{try{return typeof a==='string'?a:(a&&a.stack)?a.stack:JSON.stringify(a)}catch(e){return String(a)}};
   ['log','info','warn','error','debug'].forEach(k=>{const o=console[k]&&console[k].bind(console);console[k]=function(){try{logs.push(new Date().toISOString().slice(11,23)+' ['+k+'] '+[].map.call(arguments,fm).join(' ').slice(0,600));if(logs.length>300)logs.shift()}catch(e){}if(o)o.apply(null,arguments)}});
   const step=m=>{steps.push(((Date.now()-t0)/1000).toFixed(2)+'s  '+m);if(steps.length>200)steps.shift();st.stage=String(m)};
@@ -2459,7 +2459,7 @@ function inflateRaw(src,o0){
 async function alsTpl(){if(ALS_T)return ALS_T;const u=Uint8Array.from(atob(ALS_TPL),c=>c.charCodeAt(0));
   const txt=window.DecompressionStream?await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text():new TextDecoder().decode(inflateRaw(u,10));
   ALS_T=JSON.parse(txt);return ALS_T}
-const KOALA_PAD2={"attack": 0.00011000000085914508, "bus": -1, "channel": 0, "chokeGroup": 0, "cyclicPeriod": 20, "end": 17793, "eq": {"enabled": "false", "hi": {"freq": 8000.0, "gain": 0.0, "q": 1.0, "type": "highshelf"}, "lo": {"freq": 100.0, "gain": 0.0, "q": 1.0, "type": "lowshelf"}, "mid": {"freq": 1000.0, "gain": 0.0, "q": 1.0, "type": "peaking"}}, "hasLoopPoint": "false", "interpolation": "Classic", "label": "05 - La clase de hombre que suen\u0303a 2.wav", "loopPoint": -1, "looping": "false", "muted": false, "oneshot": "true", "pad": "1", "pan": 0.5, "pingpong": "false", "pitch": 0.0, "quality": "Original", "release": 0.0, "reverse": "false", "sampleId": 2, "start": 0, "stretch": 1, "stretchLength": 0.0, "stretching": false, "tone": 0.0, "type": "sample", "vol": 1.0, "xfade": 200, "zoomEnd": 17793, "zoomStart": 0};
+const KOALA_PAD2={"bitDepth": "Original", "color": null, "quantumLoop": false, "attack": 0.00011000000085914508, "bus": -1, "channel": 0, "chokeGroup": 0, "cyclicPeriod": 20, "end": 17793, "eq": {"enabled": "false", "hi": {"freq": 8000.0, "gain": 0.0, "q": 1.0, "type": "highshelf"}, "lo": {"freq": 100.0, "gain": 0.0, "q": 1.0, "type": "lowshelf"}, "mid": {"freq": 1000.0, "gain": 0.0, "q": 1.0, "type": "peaking"}}, "hasLoopPoint": "false", "interpolation": "Classic", "label": "05 - La clase de hombre que suen\u0303a 2.wav", "loopPoint": -1, "looping": "false", "muted": false, "oneshot": "true", "pad": "1", "pan": 0.5, "pingpong": "false", "pitch": 0.0, "quality": "Original", "release": 0.0, "reverse": "false", "sampleId": 2, "start": 0, "stretch": 1, "stretchLength": 0.0, "stretching": false, "tone": 0.0, "type": "sample", "vol": 1.0, "xfade": 200, "zoomEnd": 17793, "zoomStart": 0};
 const KOALA_SONG2={"availableSpace": "136.318 GB", "currSongIsICloud": false, "inputFXShowing": false, "isPro": true, "keyboardMode": false, "keyboardScale": "Pentatonic", "mixerOut": false, "name": "Mi kit", "numSessions": 11, "osVersion": "16", "padEditorShowing": false, "padGrid": 0, "platform": "Android", "section": 1, "selectedPad": 6, "sequencePage": 0, "version": "2.0.24 (1)"};
 const KOALA_FX2={"buses": {"strawberry": [{"name": "CUTTER", "value": 0.0}, {"name": "REVERSE", "value": 0.0}, {"name": "DUB", "value": 0.0}, {"name": "TEMPO DELAY", "value": 0.0}, {"name": "TALKBOX", "value": 0.0}, {"name": "VIBROFLANGE", "value": 0.5}, {"name": "DIRTY", "value": 0.0}, {"name": "COMPRESSOR", "value": 0.0}], "vanilla": [{"name": "CRUSH", "value": 0.0}, {"name": "PITCH", "value": 0.5}, {"name": "COMB", "value": 0.0}, {"name": "RING", "value": 0.0}, {"name": "REVERB", "value": 0.0}, {"name": "STUTTER", "value": 0.0}, {"name": "GATE", "value": 0.0}, {"name": "FILTER", "value": 0.5}]}, "hold": false};
 const KOALA_SEQ_HEAD={"autoPlay": "off", "beatsPerBar": 4, "bpm": 90.90908813476562, "currSequenceId": 0, "quantizeDivision": 16, "quantizing": false, "seqSnap": "None", "swing": 0.0};
@@ -2476,7 +2476,7 @@ async function gz(u8){
 function adgRack(items){
   return ADG_HEAD+items.map((it,k)=>ADG_BRANCH.replace(/@(\w+)@/g,(m,t)=>String({ID:k,IDX:k,END:it.frames-1,LEND:it.frames-1,DUR:it.frames,SR:it.sr,PATH:xesc(it.path),NOTE:128-(36+k)}[t]))).join('\n')+ADG_TAIL;
 }
-const KT_BAR=15360;   /* ticks de Koala por compás (3840 por negra; medido a ojo con el ejemplo, sin confirmar con notas cuantizadas) */
+const KT_PPQ=4096,KT_BAR=4*KT_PPQ;   /* pulsos de Koala: 4096 por negra, 16 384 por compás de 4/4 (medido con un proyecto real de Koala 2.0.33 del usuario, 16-12-2026; antes 15 360: las secuencias salían más cortas) */
 function monoWav(buf,a,b){
   const sr=buf.sampleRate,i0=Math.floor(a*sr),i1=Math.max(i0+16,Math.min(buf.length,Math.floor(b*sr))),n=i1-i0,o=new Float32Array(n),ch=buf.numberOfChannels;
   for(let c=0;c<ch;c++){const x=buf.getChannelData(c);for(let k=0;k<n;k++)o[k]+=x[i0+k]/ch}
@@ -2602,12 +2602,13 @@ async function exportDaw(kind){
         list.forEach((k,i)=>{
           const m=monoWav(A.buf,sg[k].a,sg[k].b),label=`${NM[d]}${pad2(i+1)}_corte${pad2(k+1)}.wav`;sid++;
           files.push({name:`sampler/${sid}.wav`,data:m.data});
-          pads.push({...KOALA_PAD2,label,pad:String(d*16+i),sampleId:sid,start:0,end:m.frames-1,zoomStart:0,zoomEnd:m.frames-1});
+          pads.push({...KOALA_PAD2,label,pad:String(d*16+i),sampleId:sid,start:0,end:m.frames-1,zoomStart:0,zoomEnd:m.frames-1,pitch:Math.max(-24,Math.min(24,(D.tune||0)+(D.fine||0)/100))});
           samples.push({id:sid,metadata:{bpm:0,creationTime:when,musicalKey:'',originalPath:'/data/user/0/com.elf.koalasampler/cache/'+label,rootNote:'none',source:'Imported',tags:[]}});
         });
         const top=D.len*KT_BAR;
-        for(const n of ns){if(idx[n.s]===undefined)continue;const t=Math.round(n.tick*8);if(t<0||t>=top)continue;
-          notes.push({chance:1.0,length:Math.max(1,Math.round(n.dur*8)),num:d*16+idx[n.s],pan:-1.0078740119934082,pitch:0.0,start:0.0,subPad:-1,timeOffset:t,vel:Math.max(1,Math.min(127,Math.round(n.v)))})}
+        const k8=KT_PPQ/480;   /* CrazyHead cuenta 480 por negra */
+        for(const n of ns){if(idx[n.s]===undefined)continue;const t=Math.round(n.tick*k8);if(t<0||t>=top)continue;
+          notes.push({chance:1.0,length:Math.max(1,Math.round(n.dur*k8)),num:d*16+idx[n.s],pan:-1.0078740119934082,pitch:Math.round(n.p||0)*1.0,start:0.0,subPad:-1,timeOffset:t,vel:Math.max(1,Math.min(127,Math.round(n.v)))})}
         notes.sort((a,b)=>a.timeOffset-b.timeOffset);
         seqs.push({lastViewedPath:'',noteSequence:{pattern:{notes:notes.length?notes:null,numBars:D.len}},parameterSequences:null});
       }else seqs.push({lastViewedPath:'',noteSequence:{pattern:{notes:null,numBars:1}},parameterSequences:null});
