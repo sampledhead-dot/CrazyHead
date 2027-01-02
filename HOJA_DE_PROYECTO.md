@@ -43,6 +43,7 @@ El código propio de la pestaña está en el bloque `/* 1.21: pestaña GlitchHea
   cortes si se marca; «Deshacer» recupera lo que había (o vacía la ranura si estaba vacía). ⬇ WAV del loop procesado.
 
 ## Historial
+- **27.01.6** (02-01-2027): **sonido nativo en la app de Android** (`SHNat`): los golpes de una pista sin efectos (filtro, bit, saturación, delay, dub, reverb, puerta, tape stop, sidechain, compresor ni FX aleatorios) y sin grabar la salida suenan por la salida nativa del programa 27.01.6, con tono, tramo, panorama, ataque de 2 ms y corte monofónico. El compresor del máster no se aplica en ese camino. Ajuste junto al botón de latencia.
 - **26.12.98 (24-12-2026)**: al exportar el set de Move sale el botón «Probar en el Move» (`SH.move.offer`): lo toca el motor real si MoveLab está abierto en el ordenador.
 - **26.12.97 (24-12-2026): set de Ableton Move con la pieza común `SH.move`** (`sh-core.js`; petición del usuario: «añade todo lo aprendido de Move a las otras apps»).
   - Fuera la plantilla `MOVE_TPL` y `mvFix`/`mvJson`: el set lo monta `SH.move.build` y lo repasa `SH.move.check` (notas pisadas, fuerza 1–127, colores 0–25, un solo clip sonando por pista). 
